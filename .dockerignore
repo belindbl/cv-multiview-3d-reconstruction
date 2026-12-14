@@ -1,0 +1,14 @@
+.git
+.venv
+*.venv
+__pycache__
+*.py[cod]
+.ipynb_checkpoints
+.env
+.env.*
+data/
+docs/
+outputs*/
+test/
+test2/
+mv_stereo_reconstruction.ipynb

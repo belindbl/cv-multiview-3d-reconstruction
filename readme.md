@@ -6,9 +6,37 @@ This notebook reconstructs scene structure from three views of the same scene. I
 
 The reconstruction is relative rather than metric. The images do not include a measured camera calibration, so the recovered scale and geometry are approximate.
 
+## Python Pipeline
+
+The notebook has been refactored into importable Python modules under [`mv_reconstruction/`](mv_reconstruction/) with [`main.py`](main.py) as the command-line entrypoint. The original notebook is still kept in [`mv_stereo_reconstruction.ipynb`](mv_stereo_reconstruction.ipynb) as the exploratory version.
+
+Run the pipeline locally with [`uv`](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+uv run python main.py --output-dir outputs
+```
+
+You can also run the installed CLI entrypoint directly:
+
+```bash
+uv run mv-reconstruct --output-dir outputs
+```
+
+The run writes diagnostic figures and `summary.json` to `outputs/`.
+
+Run it in Docker:
+
+```bash
+docker build -t mv-stereo-reconstruction .
+docker run --rm -v "${PWD}/outputs:/app/outputs" mv-stereo-reconstruction
+```
+
+In `cmd.exe`, use `-v "%cd%/outputs:/app/outputs"` for the volume mount.
+
 ## Notebook
 
-The main work is in [`mv_stereo_reconstruction.ipynb`](mv_stereo_reconstruction.ipynb). The pipeline is:
+The exploratory work is in [`mv_stereo_reconstruction.ipynb`](mv_stereo_reconstruction.ipynb). The pipeline is:
 
 1. Detect and match SIFT features between views.
 2. Estimate epipolar geometry and reject outliers with RANSAC.
@@ -21,14 +49,13 @@ The notebook includes direct implementations of the normalized eight-point metho
 
 The notebook also shows intermediate checks such as inlier counts, third-view reprojection error, disparity statistics, and the effect of SSD patch size. A longer stage-by-stage walkthrough is in [`docs/mv_stereo_reconstruction_2_pipeline.md`](docs/mv_stereo_reconstruction_2_pipeline.md).
 
-## Run
+## Notebook Run
 
-The notebook uses Python, NumPy, OpenCV, Matplotlib, and Jupyter. For a quick local setup:
+To run the original notebook:
 
 ```bash
-python -m venv .venv
-python -m pip install numpy opencv-python matplotlib jupyter
-jupyter notebook
+uv sync --group notebook
+uv run --group notebook jupyter notebook
 ```
 
 Open `mv_stereo_reconstruction.ipynb` from the project root and run it from top to bottom. The input views are included in `figures/`.

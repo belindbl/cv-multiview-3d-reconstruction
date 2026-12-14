@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cv-multiview-3d-reconstruction"
+version = "0.1.0"
+description = "Multi-view 3D sparse reconstruction, camera resection, and stereo disparity pipeline."
+readme = "readme.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "matplotlib>=3.8,<4",
+    "numpy>=1.26,<3",
+    "opencv-python-headless>=4.9,<5",
+]
+
+[project.scripts]
+mv-reconstruct = "main:main"
+
+[dependency-groups]
+notebook = [
+    "jupyter>=1.1,<2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["mv_reconstruction"]
+py-modules = ["main"]
