@@ -28,7 +28,7 @@ def sift_extract(image: np.ndarray, max_features: int) -> Features:
     return Features(tuple(keypoints), descriptors, points)
 
 
-def match_features(
+def _ratio_test_matches(
     descriptors_a: np.ndarray,
     descriptors_b: np.ndarray,
     ratio: float,
@@ -47,6 +47,21 @@ def match_features(
     return good
 
 
+def match_features(
+    descriptors_a: np.ndarray,
+    descriptors_b: np.ndarray,
+    ratio: float,
+    mutual_check: bool = False,
+) -> list[cv2.DMatch]:
+    forward = _ratio_test_matches(descriptors_a, descriptors_b, ratio)
+    if not mutual_check:
+        return forward
+
+    backward = _ratio_test_matches(descriptors_b, descriptors_a, ratio)
+    reverse_pairs = {(match.trainIdx, match.queryIdx) for match in backward}
+    return [match for match in forward if (match.queryIdx, match.trainIdx) in reverse_pairs]
+
+
 def match_points(
     matches: list[cv2.DMatch],
     features_a: Features,
@@ -55,4 +70,3 @@ def match_points(
     points_a = np.float32([features_a.keypoints[m.queryIdx].pt for m in matches])
     points_b = np.float32([features_b.keypoints[m.trainIdx].pt for m in matches])
     return points_a, points_b
-

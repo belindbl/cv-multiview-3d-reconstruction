@@ -19,8 +19,14 @@ dependencies = [
 mv-reconstruct = "main:main"
 
 [dependency-groups]
+dev = [
+    "pytest>=8,<10",
+]
 notebook = [
     "jupyter>=1.1,<2",
+]
+viewer = [
+    "pyvista>=0.44",
 ]
 
 [tool.hatch.build.targets.wheel]

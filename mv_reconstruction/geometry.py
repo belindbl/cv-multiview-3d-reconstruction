@@ -9,10 +9,12 @@ def homogeneous(points: np.ndarray) -> np.ndarray:
 
 
 def normalize_matrix(matrix: np.ndarray) -> np.ndarray:
-    if abs(matrix[-1, -1]) > 1e-12:
-        return matrix / matrix[-1, -1]
     norm = np.linalg.norm(matrix)
-    return matrix / norm if norm > 0 else matrix
+    if norm == 0:
+        return matrix
+    if abs(matrix[-1, -1]) > 1e-6 * norm:
+        return matrix / matrix[-1, -1]
+    return matrix / norm
 
 
 def normalize_points_2d(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -60,15 +62,15 @@ def compute_fundamental(points1: np.ndarray, points2: np.ndarray) -> np.ndarray:
     design = np.zeros((count, 9))
     for i in range(count):
         design[i] = [
-            points1[0, i] * points2[0, i],
-            points1[0, i] * points2[1, i],
-            points1[0, i] * points2[2, i],
-            points1[1, i] * points2[0, i],
-            points1[1, i] * points2[1, i],
-            points1[1, i] * points2[2, i],
-            points1[2, i] * points2[0, i],
-            points1[2, i] * points2[1, i],
-            points1[2, i] * points2[2, i],
+            points2[0, i] * points1[0, i],
+            points2[0, i] * points1[1, i],
+            points2[0, i] * points1[2, i],
+            points2[1, i] * points1[0, i],
+            points2[1, i] * points1[1, i],
+            points2[1, i] * points1[2, i],
+            points2[2, i] * points1[0, i],
+            points2[2, i] * points1[1, i],
+            points2[2, i] * points1[2, i],
         ]
 
     _, _, vh = np.linalg.svd(design)
@@ -137,12 +139,24 @@ def recover_relative_pose(
     points2: np.ndarray,
     calibration: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    essential = calibration.T @ fundamental @ calibration
+    essential, essential_mask = cv2.findEssentialMat(
+        points1,
+        points2,
+        calibration,
+        method=cv2.RANSAC,
+        prob=0.999,
+        threshold=1.0,
+    )
+    if essential is None or essential.shape != (3, 3):
+        essential = calibration.T @ fundamental @ calibration
+        essential_mask = None
+
     _, rotation, translation, pose_mask = cv2.recoverPose(
         essential,
         points1,
         points2,
         calibration,
+        mask=essential_mask,
     )
     return rotation, translation, pose_mask.ravel() > 0
 

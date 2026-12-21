@@ -25,6 +25,28 @@ uv run mv-reconstruct --output-dir outputs
 
 The run writes diagnostic figures and `summary.json` to `outputs/`.
 
+Key stereo pipeline features:
+
+- Deterministic RANSAC seeding (`cv2.setRNGSeed`) and epipolar alignment diagnostics.
+- Mask-aware uncalibrated rectification so warped black borders are excluded from stereo matching.
+- Sparse-inlier guided disparity range estimation to suppress repetitive-structure false matches.
+- Mask-aware ZNCC block matching (default), SGBM (3-way), and SSD (`--stereo-method {zncc,sgbm,ssd}`), with parabolic subpixel refinement and left-right consistency (LRC) filtering.
+- Neumann-boundary ROF total-variation denoising with interior hole filling and quantitative disparity evaluation against sparse RANSAC correspondences.
+
+Run the test suite:
+
+```bash
+uv sync --group dev
+uv run pytest
+```
+
+Open the sparse 3D point cloud interactively in PyVista (drag to rotate, scroll to zoom):
+
+```bash
+uv sync --group viewer
+uv run python main.py --output-dir outputs --view-3d
+```
+
 Run it in Docker:
 
 ```bash
